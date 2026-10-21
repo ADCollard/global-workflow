@@ -402,7 +402,25 @@ export DOHYBVAR="{{ DOHYBVAR }}"
 export DOHYBVAR_OCN="{{ DOHYBVAR_OCN }}"
 export DOLETKF_OCN="{{ DOLETKF_OCN }}"
 export DOLETKF_OCN_INC="{{ DOLETKF_OCN_INC }}"
+
+# Shared GSI/JEDI analysis configuration.
+# Leave spectral truncations unset unless explicitly configured.
+# GSI then retains its existing grid-derived defaults.
+export ANALYSIS_JCAP="${ANALYSIS_JCAP:-192}"
+export ANALYSIS_JCAP_B="${ANALYSIS_JCAP_B:-384}"
+
+# Shared ensemble size
 export NMEM_ENS="{{ NMEM_ENS }}"
+
+
+# Validate shared values before either analysis task consumes them.
+for _v in ANALYSIS_JCAP ANALYSIS_JCAP_B NMEM_ENS; do
+  if ! [[ ${!_v} =~ ^[0-9]+$ ]]; then
+    echo "FATAL: ${_v} must be a nonnegative integer; got '${!_v}'" >&2
+    return 2 2>/dev/null || exit 2
+  fi
+done
+unset _v
 export SMOOTH_ENKF="NO"
 export l4densvar=".true."
 export lwrite4danl=".true."

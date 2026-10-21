@@ -276,6 +276,21 @@ fi
 NLON_A=${NLON_A:-${LONA}}
 NLAT_A=${NLAT_A:-$((LATA + 2))}
 
+# Shared experiment overrides. Preserve the legacy grid-derived values when
+# ANALYSIS_JCAP or ANALYSIS_JCAP_B is not supplied.
+GSI_JCAP=${ANALYSIS_JCAP:-${JCAP_A}}
+GSI_JCAP_B=${ANALYSIS_JCAP_B:-${JCAP}}
+for _value in "${GSI_JCAP}" "${GSI_JCAP_B}"; do
+    if ! [[ "${_value}" =~ ^[0-9]+$ ]] || (( _value < 1 )); then
+        echo "FATAL: Invalid analysis truncation: ${_value}" >&2
+        exit 9
+    fi
+done
+unset _value
+# JCAP_A is used elsewhere in the GSI script (including DELTIM and grid
+# comparisons); keep it consistent with the effective analysis truncation.
+JCAP_A=${GSI_JCAP}
+
 DELTIM=${DELTIM:-$((3600 / (JCAP_A / 20)))}
 
 # determine if writing or calculating increment
@@ -771,7 +786,7 @@ cat > gsiparm.anl << EOF
   ${SETUP}
 /
 &GRIDOPTS
-  JCAP_B=${JCAP},JCAP=${JCAP_A},NLAT=${NLAT_A},NLON=${NLON_A},nsig=${LEVS},
+  JCAP_B=${GSI_JCAP_B},JCAP=${GSI_JCAP},NLAT=${NLAT_A},NLON=${NLON_A},nsig=${LEVS},
   regional=.false.,nlayers(63)=3,nlayers(64)=6,
   ${GRIDOPTS}
 /

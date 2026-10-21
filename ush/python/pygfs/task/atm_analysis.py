@@ -90,6 +90,16 @@ class AtmAnalysis(Analysis):
         logger.info(f"Staging files from COM and creating output directories")
         FileHandler(self.task_config.data_in).sync()
 
+        # Synchronize the staged GSIBEC namelist with experiment configuration.
+        if self.task_config.STATICB_TYPE == 'gsibec':
+            from pygfs.task.gsibec_config import synchronize_gsibec_namelist
+            synchronize_gsibec_namelist(
+                f"{self.task_config.DATA}/berror/gfs_gsi_global.nml",
+                self.task_config.get('ANALYSIS_JCAP'),
+                self.task_config.get('ANALYSIS_JCAP_B'),
+                self.task_config.NMEM_ENS if self.task_config.DOHYBVAR else None,
+            )
+
         # Stage observation files
         logger.info(f"Staging observation files")
         self.jedi_dict['atmanlvar'].stage_obsdatain(f"{self.task_config.COMIN_OBS}/atmos")
