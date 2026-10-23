@@ -98,6 +98,9 @@ class AtmAnalysis(Analysis):
                 self.task_config.get('ANALYSIS_JCAP'),
                 self.task_config.get('ANALYSIS_JCAP_B'),
                 self.task_config.NMEM_ENS if self.task_config.DOHYBVAR else None,
+                self.task_config.get('ANALYSIS_BETA_S0'),
+                self.task_config.get('ANALYSIS_TLNMC_OPTION'),
+                self.task_config.get('ANALYSIS_NVMODES_KEEP'),
             )
 
         # Stage observation files

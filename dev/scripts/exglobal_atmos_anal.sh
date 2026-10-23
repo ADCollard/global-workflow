@@ -809,7 +809,7 @@ cat > gsiparm.anl << EOF
   ${JCOPTS}
 /
 &STRONGOPTS
-  tlnmc_option=2,nstrong=1,nvmodes_keep=8,period_max=6.,period_width=1.5,
+  tlnmc_option=${ANALYSIS_TLNMC_OPTION:-2},nstrong=1,nvmodes_keep=${ANALYSIS_NVMODES_KEEP:-8},period_max=6.,period_width=1.5,
   ${STRONGOPTS}
 /
 &OBSQC
@@ -837,7 +837,7 @@ ${OBS_INPUT_TABLE}
 &HYBRID_ENSEMBLE
   l_hyb_ens=${l_hyb_ens},
   generate_ens=.false.,
-  beta_s0=0.125,readin_beta=.false.,
+  beta_s0=${ANALYSIS_BETA_S0:-0.125},readin_beta=.false.,
   s_ens_h=1000.0,300.0,150.0,685.0,219.2,s_ens_v=-0.5,-0.5,-0.5,0.0,0.0,
   readin_localization=.false.,global_spectral_filter_sd=.false.,
   r_ensloccov4scl=1,nsclgrp=3,naensloc=5,

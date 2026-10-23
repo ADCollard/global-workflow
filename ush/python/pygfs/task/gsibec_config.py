@@ -5,17 +5,29 @@ import re
 import tempfile
 
 
-def synchronize_gsibec_namelist(path, jcap=None, jcap_b=None, nmem=None):
+def synchronize_gsibec_namelist(path, jcap=None, jcap_b=None, nmem=None,
+                                 beta_s0=None, tlnmc_option=None, nvmodes_keep=None):
     path = Path(path)
     original = path.read_text()
     replacements = {'GRIDOPTS': {'jcap': jcap, 'jcap_b': jcap_b},
-                    'HYBRID_ENSEMBLE': {'n_ens': nmem}}
+                    'HYBRID_ENSEMBLE': {'n_ens': nmem, 'beta_s0': beta_s0},
+                    'STRONGOPTS': {'tlnmc_option': tlnmc_option,
+                                   'nvmodes_keep': nvmodes_keep}}
     updated = original
     for section, keys in replacements.items():
         values = {k: v for k, v in keys.items() if v is not None and str(v).strip()}
         if not values:
             continue
         for key, value in values.items():
+            if key == 'beta_s0':
+                try:
+                    number = float(value)
+                except (ValueError, TypeError) as exc:
+                    raise ValueError(f'{section}.{key}: invalid float {value!r}') from exc
+                if not (0.0 <= number <= 1.0):
+                    raise ValueError(f'{section}.{key}: expected value between 0 and 1')
+                values[key] = number
+                continue
             try:
                 number = int(value)
             except (ValueError, TypeError) as exc:
